@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Frame Engine</title>
+    <!-- Loading Cinematic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=JetBrains+Mono:wght@100;400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background-color: #050505;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+        }
+
+        /* Main 16:9 Canvas */
+        #canvas {
+            width: 1280px;
+            height: 720px;
+            background-color: #111;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            transition: background-image 0.3s ease;
+        }
+
+        /* Drag & Drop Prompt Overlay */
+        #drop-prompt {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.6);
+            z-index: 50;
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: #888;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        /* Cinematic Film Grain Overlay */
+        .grain {
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.12;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Glassmorphism Outer UI Frame */
+        .ui-frame {
+            position: absolute;
+            inset: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* Viewfinder Corners */
+        .corner { position: absolute; width: 30px; height: 30px; border: 2px solid rgba(255, 255, 255, 0.6); }
+        .tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+        .bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+        .br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        /* Typography & Layout */
+        .title-block {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+            text-shadow: 0 5px 25px rgba(0,0,0,0.9);
+            z-index: 30;
+        }
+
+        .main-title {
+            font-family: 'Cinzel', serif;
+            font-size: 58px;
+            font-weight: 700;
+            letter-spacing: 12px;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .sub-title {
+            font-size: 11px;
+            letter-spacing: 5px;
+            color: #d4af37; /* Cinematic Gold Accent */
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: #cccccc;
+        }
+
+        /* Camera HUD Data */
+        .hud-text {
+            position: absolute;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.8;
+            z-index: 30;
+        }
+
+        .hud-top-left { top: 20px; left: 20px; }
+        .hud-top-right { top: 20px; right: 20px; text-align: right; }
+        .hud-bottom-left { bottom: 20px; left: 20px; }
+        .hud-bottom-right { bottom: 20px; right: 20px; text-align: right; }
+
+        /* Crosshairs */
+        .crosshair {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 20;
+        }
+        .ch-h { width: 10px; height: 1px; top: 50%; left: -5px; }
+        .ch-v { width: 1px; height: 10px; top: -5px; left: 50%; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Main Canvas / Drop Zone -->
+    <div id="canvas">
+        <div id="drop-prompt">[ DRAG & DROP PHOTO HERE ]</div>
+        
+        <div class="grain"></div>
+
+        <div class="ui-frame">
+            <!-- Viewfinder Corners -->
+            <div class="corner tl"><div class="crosshair ch-h"></div><div class="crosshair ch-v"></div></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+
+            <!-- HUD Data -->
+            <div class="hud-text hud-top-left">PLAYBACK OVERLAY // FILE_11</div>
+            <div class="hud-text hud-top-right">[-32.828, +12.998]<br>[-69.511, 152.885]</div>
+            
+            <div class="hud-text hud-bottom-left">
+                FOCAL LENGTH: 32K<br>
+                SHUTTER: f/2.8 1/250s ISO 400
+            </div>
+            
+            <div class="hud-text hud-bottom-right">
+                DIRECTOR: RAW / SCREENPLAY<br>
+                <span style="color:#d4af37; font-size:8px;">▲ LWG GOLD CERTIFIED</span>
+            </div>
+        </div>
+
+        <!-- Center Typography -->
+        <div class="title-block">
+            <div class="sub-title">PLAYBACK OVERLAY // FILE_11</div>
+            <div class="main-title">THE SACRED SURRENDER</div>
+            <div class="sub-title">A KKOLOROSSAL FILMS ORIGINAL</div>
+            <div class="tagline">IN THE SHADOWS OF A PRIVATE WORLD</div>
+        </div>
+    </div>
+
+    <!-- Drag & Drop Logic -->
+    <script>
+        const canvas = document.getElementById('canvas');
+        const prompt = document.getElementById('drop-prompt');
+
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Highlight drop zone
+        ['dragenter', 'dragover'].forEach(eventName => {
+            canvas.addEventListener(eventName, () => {
+                prompt.style.color = '#fff';
+                prompt.style.transform = 'scale(1.05)';
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            canvas.addEventListener(eventName, () => {
+                prompt.style.color = '#888';
+                prompt.style.transform = 'scale(1)';
+            }, false);
+        });
+
+        // Handle dropped files
+        canvas.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            let dt = e.dataTransfer;
+            let files = dt.files;
+
+            if(files.length > 0) {
+                let file = files[0];
+                if(file.type.startsWith('image/')) {
+                    let reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onloadend = function() {
+                        // Set the image as the background of the canvas
+                        canvas.style.backgroundImage = `url(${reader.result})`;
+                        // Hide the prompt text
+                        prompt.style.opacity = '0';
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

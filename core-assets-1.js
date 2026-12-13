@@ -11,6 +11,9 @@
    All paths below are relative, so this works identically when
    opened locally and when served from GitHub Pages.
 ============================================================ */
+const GIT_BASE_VID = 'assets/videos/'; 
+const GIT_BASE_IMG = 'assets/images/';
+const GDRIVE_IMG = (id) => `https://lh3.googleusercontent.com/d/${id}`;
 
 /* ---------------- 1. Raw filename registry ---------------- */
 const RAW = [
