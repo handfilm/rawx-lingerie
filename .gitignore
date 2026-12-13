@@ -1,3 +1,4 @@
 _backups/
 _deploy/
 git add.txt
+.wrangler/
